@@ -1,20 +1,28 @@
-@for (holder of placeholders; track holder; let i = $index) {
-  <span
-    class="input"
-    [class.code-hidden]="isCodeHidden"
-    [class.focus]="i === focusIndex">
+<!--
+  The code's validation message. FsForm renders it into the first message slot
+  it finds in document order, and every box below is a mat-form-field whose
+  subscript would otherwise be that slot, putting the message under the first
+  box. So this slot comes first, and the stylesheet draws it under the row.
+-->
+<div class="message fs-form-message">
+  <div class="fs-form-hint"></div>
+</div>
+@for (holder of placeholders; track $index; let i = $index) {
+  <mat-form-field
+      class="input form-field-padless"
+      [class.code-hidden]="isCodeHidden">
     <input
       #input
+      matInput
       (click)="onClick($event)"
       (paste)="onPaste($event, i)"
-      (focus)="onFocus($event, i)"
-      (blur)="onBlur()"
       (input)="onInput($event, i)"
       (keydown)="onKeydown($event, i)"
+      [errorStateMatcher]="errorStateMatcher"
       [type]="inputType"
       [disabled]="disabled"
       [attr.inputmode]="inputMode"
       [attr.autocapitalize]="autocapitalize"
       [autocomplete]="'off'"/>
-  </span>
+  </mat-form-field>
 }

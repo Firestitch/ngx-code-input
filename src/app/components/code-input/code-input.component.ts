@@ -1,8 +1,13 @@
-import { AfterViewChecked, AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, QueryList, SimpleChanges, ViewChildren, inject } from '@angular/core';
+import { AfterViewChecked, AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, EventEmitter, Injector, Input, OnChanges, OnDestroy, OnInit, Output, QueryList, SimpleChanges, ViewChildren, inject } from '@angular/core';
 import {
   ControlValueAccessor,
   NG_VALUE_ACCESSOR,
+  NgControl,
 } from '@angular/forms';
+
+import { ErrorStateMatcher } from '@angular/material/core';
+import { MatFormField } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
 
 import { Subject, Subscription } from 'rxjs';
 
@@ -22,6 +27,10 @@ import { FsCodeInputConfigToken } from '../../tokens/code-input-config.token';
             multi: true,
         }],
     standalone: true,
+    imports: [
+      MatFormField,
+      MatInput,
+    ],
 })
 export class FsCodeInputComponent
 implements AfterViewInit, OnInit, OnChanges, OnDestroy, AfterViewChecked, ControlValueAccessor {
@@ -68,9 +77,22 @@ implements AfterViewInit, OnInit, OnChanges, OnDestroy, AfterViewChecked, Contro
   @ViewChildren('input')
   public inputsList !: QueryList<ElementRef>;
 
-  public focusIndex: number;
   public placeholders: number[] = [];
 
+  // A box turns red when the code as a whole is invalid, exactly when a
+  // mat-form-field would: invalid once touched or once its form submits. The
+  // boxes' inputs carry no control of their own, so each reads the one bound
+  // to this component. Looked up on use: injecting NgControl up front would
+  // be circular, since it is built from this component's value accessor.
+  public readonly errorStateMatcher: ErrorStateMatcher = {
+    isErrorState: (control, form) => {
+      const ngControl = this._injector.get(NgControl, null, { self: true, optional: true });
+
+      return !!ngControl?.invalid && (ngControl.touched || !!form?.submitted);
+    },
+  };
+
+  private _injector = inject(Injector);
   private _onChange: (value) => void;
   private _onTouch: () => void;
   private _code = null;
@@ -169,15 +191,6 @@ implements AfterViewInit, OnInit, OnChanges, OnDestroy, AfterViewChecked, Contro
     }
 
     this._inputs[index].focus();
-  }
-
-  public onFocus(event: FocusEvent, index): void {
-    (event.target as any).focus();
-    this.focusIndex = index;
-  }
-
-  public onBlur(): void {
-    this.focusIndex = null;
   }
 
   public onClick(e: any): void {
@@ -291,6 +304,17 @@ implements AfterViewInit, OnInit, OnChanges, OnDestroy, AfterViewChecked, Contro
     const isTargetEmpty = this.isEmpty(target.value);
     const prev = index - 1;
 
+    // Left arrow steps back a box the way backspace does, landing with the
+    // digit selected so the next one typed replaces it.
+    if (this.isArrowLeftKey(e)) {
+      if (prev >= 0) {
+        e.preventDefault();
+        this.focusAndSelect(this._inputs[prev]);
+      }
+
+      return;
+    }
+
     // processing only the backspace and delete key events
     const isBackspaceKey = await this.isBackspaceKey(e);
     const isDeleteKey = this.isDeleteKey(e);
@@ -311,8 +335,10 @@ implements AfterViewInit, OnInit, OnChanges, OnDestroy, AfterViewChecked, Contro
       return;
     }
 
+    // Select the previous digit rather than leave the caret after it, so the
+    // next digit typed replaces it instead of being appended.
     if (isTargetEmpty || this.isPrevFocusableAfterClearing) {
-      this._inputs[prev].focus();
+      this.focusAndSelect(this._inputs[prev]);
     }
   }
 
@@ -465,6 +491,15 @@ implements AfterViewInit, OnInit, OnChanges, OnDestroy, AfterViewChecked, Contro
 
   private isDeleteKey(e: any): boolean {
     return (e.key && e.key.toLowerCase() === 'delete') || (e.keyCode && e.keyCode === 46);
+  }
+
+  private isArrowLeftKey(e: any): boolean {
+    return (e.key && e.key.toLowerCase() === 'arrowleft') || (e.keyCode && e.keyCode === 37);
+  }
+
+  private focusAndSelect(input: HTMLInputElement): void {
+    input.focus();
+    input.select();
   }
 
   private setInputValue(input: HTMLInputElement, value: any): void {

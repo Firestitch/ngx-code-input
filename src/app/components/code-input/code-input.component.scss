@@ -1,42 +1,37 @@
+// EACH BOX IS A MAT-FORM-FIELD with a matInput, so its ground, border, hover,
+// focus ring, error and disabled states, text colour, caret and font are the
+// app's own field styling, in either scheme. Nothing here paints a colour:
+// this sheet only turns each field into a square and centres the digit.
 :host {
   --item-spacing: 10px;
-  --item-height: 40px;
-  --item-border: none;
-  --item-border-bottom: 2px solid #949494;
-  --item-border-has-value: none;
-  --item-border-bottom-has-value: 2px solid #949494;
-  --item-border-focused: none;
-  --item-border-bottom-focused: 2px solid #0061AF;
-  --item-shadow-focused: none;
-  --item-border-radius: 0px;
   --text-security-type: disc;
-  --item-background: transparent;
-  --item-font-weight: 300;
-  --color: #171516;
 
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: var(--item-spacing);
   transform: translate3d(0, 0, 0);
   font-size: inherit;
-  color: var(--color);
-  justify-content: center;
 
-  .input {
-    display: flex;
-    margin-right: var(--item-spacing);
-    border: 1px solid #E7E7E7;
-    border-radius: 5px;
-    display: flex;
-    width: 45px;
-    height: 45px;
-    box-sizing: border-box;
-    background-color: #fff;
+  // First in the DOM so FsForm finds it (see the template), drawn on a row of
+  // its own under the boxes.
+  .message {
+    order: 1;
+    flex-basis: 100%;
+  }
 
-    &:first-child {
-      padding-left: 0;
-    }
+  // A 50×50 square. form-field-padless drops the hint space under the field;
+  // Material's own sizing tokens drop the space above and below the value, so
+  // the field is exactly as tall as its input. The left and right padding has
+  // no Material token, so it is cleared on the wrapper.
+  .input.mat-mdc-form-field {
+    --mat-form-field-container-height: 0px;
+    --mat-form-field-container-vertical-padding: 0px;
 
-    &:last-child {
-      padding-right: 0;
+    width: 50px;
+
+    ::ng-deep .mat-mdc-text-field-wrapper {
+      padding: 0;
     }
 
     &.code-hidden input {
@@ -44,30 +39,15 @@
       -webkit-text-security: var(--text-security-type);
       -moz-text-security: var(--text-security-type);
     }
-
-    &.focus {
-      border: 2px solid #535353;
-    }
   }
 
-  input {
-    padding: 0 !important;
-    height: var(--item-height);
-    color: inherit;
-    border: 0;
-    width: 100%;
-    height: 100%;
-    background: var(--item-background);
+  // 48px is the 50px box less the field's 1px border top and bottom. A text
+  // input centres its value vertically on its own.
+  .input input {
+    height: 48px;
     text-align: center;
     font-size: 170%;
-    font-weight: var(--item-font-weight);
-    -webkit-appearance: none;
     transform: translate3d(0, 0, 0);
     -webkit-transform: translate3d(0, 0, 0);
-    outline: none;
-
-    &.has-value {
-
-    }
   }
 }
