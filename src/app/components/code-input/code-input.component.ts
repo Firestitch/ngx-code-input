@@ -1,4 +1,4 @@
-import { AfterViewChecked, AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, EventEmitter, Injector, Input, OnChanges, OnDestroy, OnInit, Output, QueryList, SimpleChanges, ViewChildren, inject } from '@angular/core';
+import { AfterViewChecked, AfterViewInit, ChangeDetectionStrategy, Component, DoCheck, ElementRef, EventEmitter, Injector, Input, OnChanges, OnDestroy, OnInit, Output, QueryList, SimpleChanges, ViewChildren, inject } from '@angular/core';
 import {
   ControlValueAccessor,
   NG_VALUE_ACCESSOR,
@@ -33,7 +33,7 @@ import { FsCodeInputConfigToken } from '../../tokens/code-input-config.token';
     ],
 })
 export class FsCodeInputComponent
-implements AfterViewInit, OnInit, OnChanges, OnDestroy, AfterViewChecked, ControlValueAccessor {
+implements AfterViewInit, OnInit, OnChanges, OnDestroy, AfterViewChecked, DoCheck, ControlValueAccessor {
 
   @Input()
   public codeLength: number;
@@ -76,6 +76,9 @@ implements AfterViewInit, OnInit, OnChanges, OnDestroy, AfterViewChecked, Contro
 
   @ViewChildren('input')
   public inputsList !: QueryList<ElementRef>;
+
+  @ViewChildren(MatInput)
+  public matInputs !: QueryList<MatInput>;
 
   public placeholders: number[] = [];
 
@@ -131,6 +134,14 @@ implements AfterViewInit, OnInit, OnChanges, OnDestroy, AfterViewChecked, Contro
     // initiation of the inputs
     this._inputsListSubscription = this.inputsList.changes.subscribe(this.onInputsListChanges.bind(this));
     this.onInputsListChanges(this.inputsList);
+  }
+
+  // matInput only re-checks its error state when the input has a form control
+  // of its own, and the boxes' inputs don't, so a box would never turn red.
+  // Re-check them on every check of this component instead, the same way
+  // matInput does for an input that has one.
+  public ngDoCheck(): void {
+    this.matInputs?.forEach((input) => input.updateErrorState());
   }
 
   public ngAfterViewChecked(): void {

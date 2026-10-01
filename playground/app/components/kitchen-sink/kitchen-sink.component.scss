@@ -1,9 +1,14 @@
-:host ::ng-deep button {
-  margin: 5px;
+// A container the developer can drag narrower, to watch the boxes shrink.
+.resizable {
+  resize: horizontal;
+  overflow: hidden;
+  width: 400px;
+  max-width: 100%;
+  margin-bottom: 15px;
+  padding: 10px;
+  border: 1px dashed;
 }
 
-.field-row {
-  mat-form-field {
-    margin-right: 10px;
-  }  
+fieldset {
+  margin-top: 20px;
 }

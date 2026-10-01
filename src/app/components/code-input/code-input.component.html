@@ -7,22 +7,27 @@
 <div class="message fs-form-message">
   <div class="fs-form-hint"></div>
 </div>
-@for (holder of placeholders; track $index; let i = $index) {
-  <mat-form-field
-      class="input form-field-padless"
-      [class.code-hidden]="isCodeHidden">
-    <input
-      #input
-      matInput
-      (click)="onClick($event)"
-      (paste)="onPaste($event, i)"
-      (input)="onInput($event, i)"
-      (keydown)="onKeydown($event, i)"
-      [errorStateMatcher]="errorStateMatcher"
-      [type]="inputType"
-      [disabled]="disabled"
-      [attr.inputmode]="inputMode"
-      [attr.autocapitalize]="autocapitalize"
-      [autocomplete]="'off'"/>
-  </mat-form-field>
-}
+<div class="boxes">
+  @for (holder of placeholders; track $index; let i = $index) {
+    @if (!$first) {
+      <span class="spacer"></span>
+    }
+    <mat-form-field
+        class="input form-field-padless"
+        [class.code-hidden]="isCodeHidden">
+      <input
+        #input
+        matInput
+        (click)="onClick($event)"
+        (paste)="onPaste($event, i)"
+        (input)="onInput($event, i)"
+        (keydown)="onKeydown($event, i)"
+        [errorStateMatcher]="errorStateMatcher"
+        [type]="inputType"
+        [disabled]="disabled"
+        [attr.inputmode]="inputMode"
+        [attr.autocapitalize]="autocapitalize"
+        [autocomplete]="'off'"/>
+    </mat-form-field>
+  }
+</div>

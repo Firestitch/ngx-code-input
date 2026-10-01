@@ -3,32 +3,62 @@
 // app's own field styling, in either scheme. Nothing here paints a colour:
 // this sheet only turns each field into a square and centres the digit.
 :host {
+  --item-width: 50px;
   --item-spacing: 10px;
   --text-security-type: disc;
 
+  // The row of boxes, then the message under it.
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  column-gap: var(--item-spacing);
+  flex-direction: column;
+  // Lets a flex or grid parent narrow the component below the row's full
+  // width, so the boxes shrink instead of overflowing.
+  min-width: 0;
   transform: translate3d(0, 0, 0);
   font-size: inherit;
 
-  // First in the DOM so FsForm finds it (see the template), drawn on a row of
-  // its own under the boxes.
+  // First in the DOM so FsForm finds it (see the template), drawn under the
+  // boxes. The error FsForm writes into it is set like a form field's own
+  // error: subscript text in the error colour, centred under the row.
   .message {
     order: 1;
-    flex-basis: 100%;
+    text-align: center;
+    font-size: var(--mat-form-field-subscript-text-size, var(--mat-sys-body-small-size, 75%));
+    line-height: var(--mat-form-field-subscript-text-line-height, var(--mat-sys-body-small-line-height, normal));
+
+    // FsForm creates the error element itself, so it carries no encapsulation
+    // attribute.
+    ::ng-deep .fs-form-error {
+      padding-top: 5px;
+      color: var(--mat-form-field-error-text-color, var(--mat-sys-error, #f44336));
+    }
   }
 
-  // A 50×50 square. form-field-padless drops the hint space under the field;
-  // Material's own sizing tokens drop the space above and below the value, so
-  // the field is exactly as tall as its input. The left and right padding has
-  // no Material token, so it is cleared on the wrapper.
+  // THE BOXES NEVER WRAP. At full size each box is --item-width wide with
+  // --item-spacing between them. When the row is narrower than that, the boxes
+  // and the spacers between them shrink by the same ratio, so the row keeps its
+  // proportions and fits on one line at any width. The spacing is an element
+  // rather than a flex gap because a gap never shrinks.
+  .boxes {
+    display: flex;
+    justify-content: center;
+  }
+
+  .spacer {
+    width: var(--item-spacing);
+  }
+
+  // A square --item-width wide. form-field-padless drops the hint space under
+  // the field; Material's own sizing tokens drop the space above and below the
+  // value, so the field is exactly as tall as its input. The left and right
+  // padding has no Material token, so it is cleared on the wrapper.
   .input.mat-mdc-form-field {
     --mat-form-field-container-height: 0px;
     --mat-form-field-container-vertical-padding: 0px;
 
-    width: 50px;
+    // The box's width is what the digit's size is measured against.
+    container-type: inline-size;
+    width: var(--item-width);
+    min-width: 0;
 
     ::ng-deep .mat-mdc-text-field-wrapper {
       padding: 0;
@@ -41,12 +71,15 @@
     }
   }
 
-  // 48px is the 50px box less the field's 1px border top and bottom. A text
-  // input centres its value vertically on its own.
+  // As tall as it is wide, so a box narrowed to fit the row stays square. The
+  // digit is 170% of the surrounding text but never more than half the box, so
+  // it shrinks along with a narrowed box. A text input centres its value
+  // vertically on its own.
   .input input {
-    height: 48px;
+    height: auto;
+    aspect-ratio: 1;
     text-align: center;
-    font-size: 170%;
+    font-size: min(170%, 50cqi);
     transform: translate3d(0, 0, 0);
     -webkit-transform: translate3d(0, 0, 0);
   }

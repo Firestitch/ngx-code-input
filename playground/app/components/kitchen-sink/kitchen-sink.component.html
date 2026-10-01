@@ -1,17 +1,37 @@
-<fs-code-input
-  [(ngModel)]="code"
-  name="code"
-  (ngModelChange)="changed($event)"
-  (completed)="completed($event)"
-  (completedLast)="completedLast($event)">
-</fs-code-input>
+<form
+    fsForm
+    [submit]="submit"
+    [confirm]="false"
+    [dirtySubmitButton]="false">
+  <p>
+    The code is required and only 123456 is accepted. Submit empty or with
+    another code to see the error under the boxes. Drag the box's bottom-right
+    corner to narrow it: the boxes shrink to fit and never wrap.
+  </p>
+  <div class="resizable">
+    <fs-code-input
+      [(ngModel)]="code"
+      name="code"
+      [required]="true"
+      [validateOnSubmit]="true"
+      [fsFormFunction]="validateCode"
+      (ngModelChange)="changed($event)"
+      (completed)="completed($event)"
+      (completedLast)="completedLast($event)">
+    </fs-code-input>
+  </div>
+  <button
+      mat-flat-button
+      color="primary"
+      type="submit">
+    Submit
+  </button>
+</form>
 @if (code) {
-  <br>
-    <br>
-      <fieldset>
-        <legend>
-          Code
-        </legend>
-        {{ code }}
-      </fieldset>
-    }
+  <fieldset>
+    <legend>
+      Code
+    </legend>
+    {{ code }}
+  </fieldset>
+}

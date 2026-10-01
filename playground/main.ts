@@ -8,6 +8,7 @@ import { provideAnimations } from '@angular/platform-browser/animations';
 import { FormsModule } from '@angular/forms';
 import { FsLabelModule } from '@firestitch/label';
 import { FsExampleModule } from '@firestitch/example';
+import { FsFormModule } from '@firestitch/form';
 import { FsMessageModule } from '@firestitch/message';
 import { provideRouter, Routes } from '@angular/router';
 import { ExamplesComponent } from './app/components';
@@ -25,7 +26,7 @@ if (environment.production) {
 
 bootstrapApplication(AppComponent, {
     providers: [
-        importProvidersFrom(BrowserModule, FormsModule, FsLabelModule, FsExampleModule.forRoot(), FsMessageModule.forRoot()),
+        importProvidersFrom(BrowserModule, FormsModule, FsLabelModule, FsExampleModule.forRoot(), FsMessageModule.forRoot(), FsFormModule.forRoot()),
         provideAnimations(),
         provideRouter(routes),
     ]
