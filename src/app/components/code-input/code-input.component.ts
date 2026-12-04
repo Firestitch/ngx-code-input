@@ -254,15 +254,12 @@ implements AfterViewInit, OnInit, OnChanges, OnDestroy, AfterViewChecked, DoChec
 
       this.setInputValue(this._inputs[index], values[j]);
     }
-    this.emitChanges();
 
     const next = i + values.length;
-    if (next > this._codeLength - 1) {
-      const code = this.getCurrentFilledCode();
-      if (code.length >= this._codeLength) {
-        this.completedLast.emit(code);
-      }
+    const isLastFilled = next > this._codeLength - 1;
+    this.emitChanges(isLastFilled);
 
+    if (isLastFilled) {
       return;
     }
 
@@ -306,8 +303,10 @@ implements AfterViewInit, OnInit, OnChanges, OnDestroy, AfterViewChecked, DoChec
       valIndex++;
     }
 
+    // A paste that reaches the last box completes the code the same way typing
+    // its last digit does.
     this._inputs[i].blur();
-    this.emitChanges();
+    this.emitChanges(i + valIndex >= this._codeLength);
   }
 
   public async onKeydown(e: any, index: number): Promise<void> {
@@ -449,11 +448,11 @@ implements AfterViewInit, OnInit, OnChanges, OnDestroy, AfterViewChecked, DoChec
     this._state.isFocusingAfterAppearingCompleted = document.activeElement === this._inputs[this.initialFocusField];
   }
 
-  private emitChanges(): void {
-    setTimeout(() => this.emitCode(), 50);
+  private emitChanges(isLastFilled = false): void {
+    setTimeout(() => this.emitCode(isLastFilled), 50);
   }
 
-  private emitCode(): void {
+  private emitCode(isLastFilled: boolean): void {
     const code = this.getCurrentFilledCode();
 
     this.changed.emit(code);
@@ -461,6 +460,14 @@ implements AfterViewInit, OnInit, OnChanges, OnDestroy, AfterViewChecked, DoChec
 
     if (code.length >= this._codeLength) {
       this.completed.emit(code);
+
+      // completedLast comes after the model has the whole code, never before:
+      // a form submitted from it (sign in by one-time code, 2-step verify)
+      // validates and sends the bound value, which would otherwise still be
+      // missing the last digit and submit nothing.
+      if (isLastFilled) {
+        this.completedLast.emit(code);
+      }
     }
   }
 
