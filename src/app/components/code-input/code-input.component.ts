@@ -166,12 +166,20 @@ implements AfterViewInit, OnInit, OnChanges, OnDestroy, AfterViewChecked, DoChec
     this._destroy$.complete();
   }
 
+  // Clearing empties the boxes as well as the bound value, so a host that
+  // clears the code (a one-time code resent) shows empty boxes instead of the
+  // digits already typed.
   public clear(): void {
+    this.writeValue(null);
     this._onChange(null);
   }
 
+  // What the form holds is what the boxes show: a reset, a setValue or a
+  // two-way binding redraws them. Before the boxes are drawn this only keeps
+  // the value, and they are filled from it once they appear.
   public writeValue(value): void {
     this._code = value;
+    this.onInputCodeChanges();
   }
 
   /**
